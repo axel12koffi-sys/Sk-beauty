@@ -3,6 +3,8 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/skbeauty/public_html/
-    - /bin/cp index.html galerie.html rendez-vous.html conditions.html confidentialite.html robots.txt sitemap.xml .htaccess $DEPLOYPATH
+    - /bin/cp index.html galerie.html conditions.html confidentialite.html robots.txt sitemap.xml .htaccess $DEPLOYPATH
     - /bin/cp -R assets $DEPLOYPATH
-    - /bin/cp -R api $DEPLOYPATH
+    - /bin/cp -R espace $DEPLOYPATH
+    - /bin/rm -f ${DEPLOYPATH}espace/config.sample.php
+    - /bin/mkdir -p /home/skbeauty/sk-espace-uploads

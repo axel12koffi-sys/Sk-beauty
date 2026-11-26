@@ -46,9 +46,9 @@
     });
   });
 
-  // Boutons boutique -> liens de paiement Square
+  // Boutons boutique -> liens de paiement
   document.querySelectorAll("[data-product]").forEach(function (btn) {
-    var url = cfg.squareProductLinks && cfg.squareProductLinks[btn.getAttribute("data-product")];
+    var url = cfg.productLinks && cfg.productLinks[btn.getAttribute("data-product")];
     if (url) {
       btn.href = url;
       btn.target = "_blank";

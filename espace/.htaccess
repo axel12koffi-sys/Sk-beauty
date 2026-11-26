@@ -1,0 +1,22 @@
+# SK Beauty — Espace réservation : protections
+Options -Indexes
+DirectoryIndex index.php
+
+# Fichiers qui ne doivent jamais être servis
+<FilesMatch "\.(sql|md|log|sample\.php)$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^config.*\.php$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-store" "expr=%{CONTENT_TYPE} =~ m#text/html#"
+</IfModule>
+
+# Fichiers statiques de l'espace : cache court
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 day"
+  ExpiresByType application/javascript "access plus 1 hour"
+</IfModule>

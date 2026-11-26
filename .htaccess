@@ -10,7 +10,8 @@ RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteRule ^ https://www.skbeautysalon.com%{REQUEST_URI} [L,R=301]
 
 # Anciennes adresses WordPress -> nouvelles pages
-RedirectMatch 301 ^/prise-de-rendez-vous/?$ /rendez-vous.html
+RedirectMatch 301 ^/prise-de-rendez-vous/?$ /espace/reserver.php
+RedirectMatch 301 ^/rendez-vous\.html$ /espace/reserver.php
 RedirectMatch 301 ^/nos-services/?$ /#coiffures
 RedirectMatch 301 ^/catalogue/?$ /#coiffures
 RedirectMatch 301 ^/a-propos(-2)?/?$ /#salon

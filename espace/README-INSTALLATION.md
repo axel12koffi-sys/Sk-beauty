@@ -1,0 +1,70 @@
+# Espace réservation SK Beauty — installation sur Obambu
+
+Durée : environ 30 minutes, une seule fois. Faire d'abord tout le parcours avec les **clés Stripe de test**.
+
+## 1. Base de données (cPanel > Bases de données MySQL)
+
+1. Créer une base : `skbeauty_espace` (cPanel ajoute le préfixe : le nom réel sera `skbeauty_skbeauty_espace` ou similaire — noter le nom exact).
+2. Créer un utilisateur MySQL avec un mot de passe fort (le noter).
+3. « Ajouter un utilisateur à la base » → cocher **Tous les privilèges**.
+
+## 2. Stripe (dashboard.stripe.com)
+
+1. Créer le compte Stripe du salon (au nom de l'entreprise, compte bancaire canadien).
+2. **Développeurs > Clés API** : copier la clé secrète **de test** `sk_test_…`.
+3. **Développeurs > Webhooks > Ajouter un endpoint** :
+   - URL : `https://www.skbeautysalon.com/espace/stripe-webhook.php`
+   - Événements : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`
+   - Copier le **secret de signature** `whsec_…`.
+
+## 3. Fichier de configuration (hors du site public)
+
+1. Gestionnaire de fichiers → dossier **`/home/skbeauty`** (au-dessus de `public_html`).
+2. Créer le fichier **`sk-espace-config.php`** et y coller le contenu de `espace/config.sample.php` (sur GitHub).
+3. Remplir : nom de la base, utilisateur, mot de passe, clés Stripe, `cron_key` (une longue suite de caractères au hasard).
+4. Permissions du fichier : **600**.
+
+Ce fichier contient des mots de passe : il ne va jamais sur GitHub ni dans `public_html`.
+
+## 4. Courriels
+
+1. cPanel > Comptes de messagerie : créer **noreply@skbeautysalon.com**.
+2. cPanel > Délivrabilité des courriels : réparer SPF et DKIM s'ils sont signalés (sinon les courriels partent en indésirables).
+
+## 5. Déployer et installer
+
+1. cPanel > Git Version Control > Gérer > **Update from Remote** puis **Deploy HEAD Commit**.
+2. Ouvrir **https://www.skbeautysalon.com/espace/installer.php** : clé d'installation (la valeur de `cron_key`), prénom, courriel et mot de passe de la propriétaire, nom de la première coiffeuse.
+   La page se verrouille ensuite toute seule.
+3. Dans l'espace salon :
+   - **Disponibilités** : horaires réels de chaque coiffeuse, ajout des autres coiffeuses.
+   - **Prestations** : vérifier les **durées** (elles déterminent les créneaux proposés).
+   - **Réglages** : acompte (20 $), délai d'annulation (48 h), etc.
+
+## 6. Tâche planifiée (rappels + libération des créneaux non payés)
+
+cPanel > **Tâches cron** > ajouter, toutes les 15 minutes (`*/15 * * * *`) :
+
+```
+php -q /home/skbeauty/public_html/espace/cron.php
+```
+
+## 7. Tester puis passer en production
+
+1. Créer un compte cliente test, réserver, payer avec la carte de test **4242 4242 4242 4242** (date future, CVC au choix).
+2. Vérifier : rendez-vous « Confirmé », courriels reçus (cliente + salon), agenda du salon, report, annulation avec remboursement.
+3. Remplacer dans `sk-espace-config.php` les clés de test par les clés **live** (`sk_live_…`) et recréer le webhook en mode live (nouveau `whsec_…`).
+
+## Fonctionnement
+
+| Situation | Ce qui se passe |
+|---|---|
+| Réservation | Créneau gardé 30 min pendant le paiement Stripe, puis confirmé ; courriels à la cliente et au salon |
+| Paiement abandonné | Créneau libéré automatiquement (cron) |
+| Report par la cliente | Possible jusqu'à 48 h avant, acompte conservé pour la nouvelle date |
+| Annulation par la cliente | Avant 48 h : acompte remboursé automatiquement. Après : acompte conservé |
+| Annulation par le salon | Remboursement au choix, courriel à la cliente |
+| RDV par téléphone | Espace salon > Nouveau RDV (bloque le créneau en ligne) |
+| Rappel | Courriel automatique 24 h avant |
+
+Sécurité : mots de passe chiffrés, protection CSRF sur tous les formulaires, limitation des tentatives de connexion, chaque cliente ne voit que ses rendez-vous, photos stockées hors du site public, aucune donnée de carte sur le serveur (tout passe par Stripe).

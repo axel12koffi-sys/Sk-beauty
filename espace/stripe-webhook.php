@@ -1,0 +1,38 @@
+<?php
+/* Webhook Stripe : confirme les rendez-vous payés même si la cliente ferme la page.
+ * À déclarer dans Stripe > Développeurs > Webhooks :
+ *   URL : https://www.skbeautysalon.com/espace/stripe-webhook.php
+ *   Événements : checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired
+ */
+require __DIR__ . '/lib/bootstrap.php';
+require __DIR__ . '/lib/booking.php';
+
+$payload = (string) file_get_contents('php://input');
+$sig = (string) ($_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '');
+if (!stripe_verify_webhook($payload, $sig, (string) cfg('stripe_webhook_secret'))) {
+    http_response_code(400);
+    exit('Signature invalide');
+}
+$event = json_decode($payload, true);
+$obj = $event['data']['object'] ?? [];
+
+try {
+    switch ($event['type'] ?? '') {
+        case 'checkout.session.completed':
+        case 'checkout.session.async_payment_succeeded':
+            confirm_from_checkout_session($obj);
+            break;
+        case 'checkout.session.expired':
+            $id = (int) ($obj['metadata']['appointment_id'] ?? 0);
+            if ($id) {
+                q("UPDATE appointments SET status = 'cancelled', cancelled_at = NOW(), cancel_reason = 'Paiement non effectué (expiré)' WHERE id = ? AND status = 'pending_payment'", [$id]);
+            }
+            break;
+    }
+} catch (Throwable $e) {
+    error_log('[SK webhook] ' . $e->getMessage());
+    http_response_code(500);
+    exit('Erreur');
+}
+http_response_code(200);
+echo 'ok';

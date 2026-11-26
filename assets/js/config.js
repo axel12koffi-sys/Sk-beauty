@@ -1,38 +1,17 @@
 /* =========================================================
    SK Beauty — CONFIGURATION
-   C'est le seul fichier à modifier pour les prix, les liens
-   Square et les horaires. Voir README.md.
+   Prix affichés sur l'accueil et liens de la boutique.
+   Les prestations réservables se gèrent dans l'espace salon (/espace/admin).
    ========================================================= */
 window.SK_CONFIG = {
 
-  /* ---------- SQUARE ---------- */
-
-  // 1) Lien de réservation Square Appointments (recommandé).
-  //    Tableau de bord Square > Rendez-vous > Réservation en ligne > Canaux
-  //    > « Ajouter votre réservation à un site existant » > Obtenir l'URL.
-  //    S'il est rempli : les vrais créneaux et le paiement des 20 $ se font
-  //    sur Square (disponibilités en temps réel + politique de prépaiement).
-  squareBookingUrl: "https://app.squareup.com/appointments/book/oyvjyq9ygr8iej/LXP82AAA01BKB/start",
-
-  // 2) Lien de paiement Square de 20 $ (utilisé seulement si
-  //    squareBookingUrl est vide). Tableau de bord Square >
-  //    Paiements en ligne > Liens de paiement > Créer un lien (montant fixe 20 $).
-  squareDepositLink: "https://square.link/u/401MXp2M",
-
-  // 3) Liens de paiement Square pour la boutique (un lien par produit).
-  squareProductLinks: {
+  /* ---------- BOUTIQUE ----------
+     Un lien de paiement par produit (Stripe > Liens de paiement).
+     La prise de rendez-vous se fait dans /espace (voir espace/README-INSTALLATION.md). */
+  productLinks: {
     huile: "",
     chantilly: ""
   },
-
-  /* ---------- RÉSERVATION ---------- */
-
-  bookingFee: 20,
-
-  // Utilisés seulement sans Square Appointments (mode lien de paiement).
-  daysAhead: 21,              // nombre de jours proposés
-  closedWeekdays: [],         // 0 = dimanche … 6 = samedi (vide = 7j/7)
-  slots: ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30", "18:00"],
 
   /* ---------- CATALOGUE ----------
      price : texte affiché (ex. "dès 120 $"). Laisser "" pour masquer. Prix en CAD. */

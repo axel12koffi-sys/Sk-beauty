@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /api/
+Disallow: /espace/
+Allow: /espace/reserver.php
 Sitemap: https://www.skbeautysalon.com/sitemap.xml
