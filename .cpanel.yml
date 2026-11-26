@@ -6,5 +6,8 @@ deployment:
     - /bin/cp index.html galerie.html conditions.html confidentialite.html robots.txt sitemap.xml .htaccess $DEPLOYPATH
     - /bin/cp -R assets $DEPLOYPATH
     - /bin/cp -R espace $DEPLOYPATH
+    - /bin/cp -R boutique $DEPLOYPATH
+    - /bin/cp -R blog $DEPLOYPATH
+    - /bin/mkdir -p ${DEPLOYPATH}medias
     - /bin/rm -f ${DEPLOYPATH}espace/config.sample.php
     - /bin/mkdir -p /home/skbeauty/sk-espace-uploads

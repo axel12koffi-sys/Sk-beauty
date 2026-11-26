@@ -14,6 +14,13 @@ $fields = [
     'hold_minutes' => ['Créneau gardé pendant le paiement (minutes)', 'int', 30, 120],
     'reminder_hours' => ['Rappel par courriel (heures avant)', 'int', 1, 72],
     'booking_open' => ['Réservation en ligne ouverte', 'bool'],
+    'shop_open' => ['Boutique en ligne ouverte', 'bool'],
+    'allow_pickup' => ['Boutique : retrait au salon', 'bool'],
+    'allow_with_appt' => ['Boutique : récupération lors d\'un rendez-vous', 'bool'],
+    'allow_shipping' => ['Boutique : livraison par la poste', 'bool'],
+    'shipping_cents' => ['Frais de livraison ($)', 'money', 0, 200],
+    'free_shipping_cents' => ['Livraison offerte dès ($, 0 = jamais)', 'money', 0, 1000],
+    'tax_percent' => ['Taxes sur les produits (%) — 14,975 si le salon perçoit la TPS et la TVQ', 'float', 0, 30],
 ];
 
 if (is_post()) {
@@ -21,6 +28,8 @@ if (is_post()) {
     foreach ($fields as $k => $f) {
         if ($f[1] === 'bool') {
             $v = empty($_POST[$k]) ? '0' : '1';
+        } elseif ($f[1] === 'float') {
+            $v = (string) round(max($f[2], min($f[3], (float) str_replace(',', '.', (string) ($_POST[$k] ?? '0')))), 3);
         } elseif ($f[1] === 'money') {
             $v = (string) (int) round(max($f[2], min($f[3], (float) str_replace(',', '.', (string) ($_POST[$k] ?? '0')))) * 100);
         } else {
@@ -43,7 +52,7 @@ page_header('Réglages', ['admin' => true]);
     <?php else: ?>
       <div class="field field-inline">
         <label for="<?= e($k) ?>"><?= e($f[0]) ?></label>
-        <input id="<?= e($k) ?>" name="<?= e($k) ?>" type="number" min="<?= $f[2] ?>" max="<?= $f[3] ?>" step="<?= $f[1] === 'money' ? '0.01' : '1' ?>"
+        <input id="<?= e($k) ?>" name="<?= e($k) ?>" type="number" min="<?= $f[2] ?>" max="<?= $f[3] ?>" step="<?= $f[1] === 'money' ? '0.01' : ($f[1] === 'float' ? '0.001' : '1') ?>"
                value="<?= e($f[1] === 'money' ? number_format(setting_int($k) / 100, 2, '.', '') : setting($k)) ?>">
       </div>
     <?php endif; ?>

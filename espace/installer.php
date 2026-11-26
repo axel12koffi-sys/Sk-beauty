@@ -55,6 +55,9 @@ if (!$dbError && !$locked && is_post()) {
         foreach (array_filter(array_map('trim', explode(';', $sql))) as $stmt) {
             db()->exec($stmt);
         }
+        require_once __DIR__ . '/lib/seed.php';
+        seed_products();
+        q('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', ['schema_version', (string) SCHEMA_VERSION]);
         if ((int) q('SELECT COUNT(*) FROM services')->fetchColumn() === 0) {
             foreach (SEED_SERVICES as $i => [$cat, $name, $price, $dur]) {
                 q('INSERT INTO services (category, name, price_label, duration_min, sort) VALUES (?,?,?,?,?)', [$cat, $name, $price, $dur, $i]);

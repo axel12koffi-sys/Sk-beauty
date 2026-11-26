@@ -103,3 +103,77 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   KEY idx_login_ip (ip, attempted_at),
   KEY idx_login_email (email, attempted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------- Boutique ----------
+CREATE TABLE IF NOT EXISTS products (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(90) NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  short_desc VARCHAR(255) NOT NULL DEFAULT '',
+  description TEXT NULL,
+  price_cents INT UNSIGNED NOT NULL,
+  stock INT NULL COMMENT 'NULL = illimité',
+  image_url VARCHAR(255) NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  sort INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_products_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS orders (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ref VARCHAR(20) NULL,
+  user_id INT UNSIGNED NOT NULL,
+  status ENUM('pending_payment','paid','ready','shipped','completed','cancelled') NOT NULL DEFAULT 'pending_payment',
+  fulfillment ENUM('pickup','shipping','appointment') NOT NULL DEFAULT 'pickup',
+  appointment_id INT UNSIGNED NULL,
+  ship_name VARCHAR(120) NOT NULL DEFAULT '',
+  ship_address VARCHAR(190) NOT NULL DEFAULT '',
+  ship_city VARCHAR(90) NOT NULL DEFAULT '',
+  ship_province VARCHAR(40) NOT NULL DEFAULT '',
+  ship_postal VARCHAR(12) NOT NULL DEFAULT '',
+  tracking VARCHAR(120) NOT NULL DEFAULT '',
+  subtotal_cents INT UNSIGNED NOT NULL DEFAULT 0,
+  shipping_cents INT UNSIGNED NOT NULL DEFAULT 0,
+  tax_cents INT UNSIGNED NOT NULL DEFAULT 0,
+  total_cents INT UNSIGNED NOT NULL DEFAULT 0,
+  notes VARCHAR(500) NOT NULL DEFAULT '',
+  stripe_session_id VARCHAR(255) NULL,
+  stripe_payment_intent VARCHAR(255) NULL,
+  paid_at DATETIME NULL,
+  refunded_at DATETIME NULL,
+  cancelled_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_orders_ref (ref),
+  KEY idx_orders_user (user_id, created_at),
+  KEY idx_orders_status (status, created_at),
+  CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_id INT UNSIGNED NOT NULL,
+  product_id INT UNSIGNED NULL,
+  name VARCHAR(120) NOT NULL,
+  unit_price_cents INT UNSIGNED NOT NULL,
+  qty SMALLINT UNSIGNED NOT NULL,
+  KEY idx_items_order (order_id),
+  CONSTRAINT fk_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------- Blog ----------
+CREATE TABLE IF NOT EXISTS posts (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(90) NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  excerpt VARCHAR(300) NOT NULL DEFAULT '',
+  body MEDIUMTEXT NOT NULL,
+  cover_url VARCHAR(255) NULL,
+  status ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  published_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_posts_slug (slug),
+  KEY idx_posts_pub (status, published_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -5,4 +5,6 @@
   <url><loc>https://www.skbeautysalon.com/galerie.html</loc><priority>0.8</priority></url>
   <url><loc>https://www.skbeautysalon.com/conditions.html</loc><priority>0.4</priority></url>
   <url><loc>https://www.skbeautysalon.com/confidentialite.html</loc><priority>0.3</priority></url>
+  <url><loc>https://www.skbeautysalon.com/boutique/</loc><priority>0.8</priority></url>
+  <url><loc>https://www.skbeautysalon.com/blog/</loc><priority>0.7</priority></url>
 </urlset>

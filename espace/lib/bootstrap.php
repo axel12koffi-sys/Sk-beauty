@@ -70,6 +70,13 @@ const SETTING_DEFAULTS = [
     'hold_minutes'         => '30',   // durée de réservation d'un créneau en attente de paiement
     'reminder_hours'       => '24',   // rappel N h avant
     'booking_open'         => '1',    // réservation en ligne ouverte
+    'shop_open'            => '1',    // boutique en ligne ouverte
+    'shipping_cents'       => '1500', // frais de port forfaitaires
+    'free_shipping_cents'  => '0',    // livraison offerte dès N cents (0 = jamais)
+    'tax_percent'          => '0',    // taxes sur les produits, en % (TPS + TVQ = 14.975 si inscrite)
+    'allow_shipping'       => '1',
+    'allow_pickup'         => '1',
+    'allow_with_appt'      => '1',
 ];
 
 function setting(string $key): string
@@ -199,7 +206,8 @@ function url(string $path = ''): string
 function safe_return(?string $target, string $fallback = '/espace/tableau-de-bord.php'): string
 {
     $target = (string) $target;
-    if ($target !== '' && str_starts_with($target, '/espace/') && !str_contains($target, '//') && !preg_match('/[\r\n\\\\]/', $target)) {
+    $allowed = str_starts_with($target, '/espace/') || str_starts_with($target, '/boutique/') || str_starts_with($target, '/blog/');
+    if ($target !== '' && $allowed && !str_contains($target, '//') && !preg_match('/[\r\n\\\\]/', $target)) {
         return $target;
     }
     return $fallback;
@@ -248,6 +256,23 @@ function require_login(): array
     return $u;
 }
 
+const SCHEMA_VERSION = 2;
+
+/** Applique les nouvelles tables (boutique, blog…) sur une installation existante. */
+function run_migrations(): void
+{
+    if ((int) setting('schema_version') >= SCHEMA_VERSION) {
+        return;
+    }
+    $sql = (string) file_get_contents(dirname(__DIR__) . '/install.sql');
+    foreach (array_filter(array_map('trim', explode(';', preg_replace('/^--.*$/m', '', $sql) ?? ''))) as $stmt) {
+        db()->exec($stmt);
+    }
+    require_once __DIR__ . '/seed.php';
+    seed_products();
+    q('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', ['schema_version', (string) SCHEMA_VERSION]);
+}
+
 function require_admin(): array
 {
     $u = current_user();
@@ -258,6 +283,7 @@ function require_admin(): array
         http_response_code(403);
         exit('Accès réservé au salon.');
     }
+    run_migrations();
     return $u;
 }
 
@@ -307,6 +333,52 @@ const STATUS_LABELS = [
     'cancelled' => 'Annulé',
     'no_show' => 'Absente',
 ];
+
+/* ---------- Images publiques (produits, blog) ---------- */
+function media_dir(): string
+{
+    return rtrim((string) (cfg('media_dir') ?: dirname(__DIR__, 2) . '/medias'), '/');
+}
+
+/** Enregistre une image envoyée dans /medias/<sous-dossier> et renvoie son URL publique. */
+function store_public_image(array $file, string $sub): ?string
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+        throw new InvalidArgumentException('L\'image n\'a pas pu être envoyée.');
+    }
+    if ($file['size'] > 6 * 1024 * 1024) {
+        throw new InvalidArgumentException('L\'image dépasse 6 Mo.');
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mime] ?? null;
+    if (!$ext) {
+        throw new InvalidArgumentException('L\'image doit être au format JPG, PNG ou WEBP.');
+    }
+    $root = media_dir();
+    $dir = $root . '/' . $sub;
+    if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
+        throw new RuntimeException('Dossier des images introuvable.');
+    }
+    if (!is_file($root . '/.htaccess')) {
+        @file_put_contents($root . '/.htaccess', "Options -Indexes\n<FilesMatch \"\\.(php|phtml|phar|pl|py|cgi|sh)$\">\n  Require all denied\n</FilesMatch>\n");
+    }
+    $name = bin2hex(random_bytes(12)) . '.' . $ext;
+    if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
+        throw new RuntimeException('Enregistrement de l\'image impossible.');
+    }
+    return '/medias/' . $sub . '/' . $name;
+}
+
+function slugify(string $s): string
+{
+    $s = mb_strtolower(trim($s));
+    $s = strtr($s, ['à' => 'a', 'â' => 'a', 'ä' => 'a', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'ô' => 'o', 'ö' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'œ' => 'oe', 'æ' => 'ae']);
+    $s = preg_replace('/[^a-z0-9]+/', '-', $s) ?? '';
+    return trim(substr($s, 0, 80), '-') ?: 'element';
+}
 
 function money(int $cents): string
 {

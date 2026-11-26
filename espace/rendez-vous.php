@@ -2,6 +2,7 @@
 require __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/layout.php';
 require __DIR__ . '/lib/booking.php';
+require __DIR__ . '/lib/shop.php';
 
 $user = require_login();
 $a = load_appointment(get_int('id') ?: (int) ($_POST['id'] ?? 0));
@@ -31,6 +32,11 @@ if (is_post() && ($_POST['action'] ?? '') === 'annuler') {
 $holdLeft = (int) ceil((strtotime($a['created_at']) + setting_int('hold_minutes') * 60 - time()) / 60);
 $pendingValid = $a['status'] === 'pending_payment' && $holdLeft > 0;
 $duration = (int) ((strtotime($a['ends_at']) - strtotime($a['starts_at'])) / 60);
+try {
+    $linkedOrders = q("SELECT id, ref, status FROM orders WHERE appointment_id = ? AND status IN ('paid','ready','completed')", [$a['id']])->fetchAll();
+} catch (Throwable $e) {
+    $linkedOrders = [];
+}
 
 page_header('Rendez-vous ' . $a['ref']);
 ?>
@@ -74,6 +80,9 @@ page_header('Rendez-vous ' . $a['ref']);
     <?php if ($a['photo_file']): ?>
       <p><a href="/espace/photo.php?id=<?= (int) $a['id'] ?>" target="_blank">Voir ma photo d'inspiration</a></p>
     <?php endif; ?>
+    <?php foreach ($linkedOrders as $lo): ?>
+      <div class="alert alert-info">Produits à récupérer pendant ce rendez-vous : <a href="/espace/commande.php?id=<?= (int) $lo['id'] ?>">commande <?= e($lo['ref']) ?></a>.</div>
+    <?php endforeach; ?>
   </section>
 
   <aside class="card card-actions">
@@ -94,6 +103,7 @@ page_header('Rendez-vous ' . $a['ref']);
           ? 'Annulation avant le ' . e(fr_date(date('Y-m-d H:i:s', strtotime($a['starts_at']) - $cutoff * 3600))) . ' : acompte remboursé.'
           : 'À moins de ' . $cutoff . ' h du rendez-vous, l\'acompte est conservé.' ?></p>
       <a class="link-arrow" href="<?= e(google_calendar_link($a)) ?>" target="_blank" rel="noopener">Ajouter à Google Agenda</a>
+      <a class="link-arrow" href="/boutique/?rdv=<?= (int) $a['id'] ?>">Ajouter un produit à récupérer ce jour-là</a>
     <?php elseif ($pendingValid): ?>
       <form method="post" data-confirm="Libérer ce créneau ?">
         <?= csrf_field() ?>

@@ -6,6 +6,7 @@
  */
 require __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/booking.php';
+require __DIR__ . '/lib/shop.php';
 
 $payload = (string) file_get_contents('php://input');
 $sig = (string) ($_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '');
@@ -20,9 +21,17 @@ try {
     switch ($event['type'] ?? '') {
         case 'checkout.session.completed':
         case 'checkout.session.async_payment_succeeded':
-            confirm_from_checkout_session($obj);
+            if (($obj['metadata']['type'] ?? '') === 'order') {
+                confirm_order_from_session($obj);
+            } else {
+                confirm_from_checkout_session($obj);
+            }
             break;
         case 'checkout.session.expired':
+            if (($obj['metadata']['type'] ?? '') === 'order') {
+                q("UPDATE orders SET status = 'cancelled', cancelled_at = NOW() WHERE id = ? AND status = 'pending_payment'", [(int) ($obj['metadata']['order_id'] ?? 0)]);
+                break;
+            }
             $id = (int) ($obj['metadata']['appointment_id'] ?? 0);
             if ($id) {
                 q("UPDATE appointments SET status = 'cancelled', cancelled_at = NOW(), cancel_reason = 'Paiement non effectué (expiré)' WHERE id = ? AND status = 'pending_payment'", [$id]);

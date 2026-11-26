@@ -55,6 +55,18 @@ php -q /home/skbeauty/public_html/espace/cron.php
 2. Vérifier : rendez-vous « Confirmé », courriels reçus (cliente + salon), agenda du salon, report, annulation avec remboursement.
 3. Remplacer dans `sk-espace-config.php` les clés de test par les clés **live** (`sk_live_…`) et recréer le webhook en mode live (nouveau `whsec_…`).
 
+## Boutique et blog
+
+Ils fonctionnent dès l'installation (les 4 produits actuels sont déjà créés avec leurs photos) :
+
+- **Espace salon > Produits** : prix, stock (vide = illimité), photo, description, mise en vente.
+- **Espace salon > Commandes** : commandes payées à préparer → « Prête » (retrait au salon ou lors du rendez-vous) ou « Expédiée » avec numéro de suivi ; la cliente est prévenue par courriel. Annulation avec remboursement automatique.
+- **Espace salon > Réglages** : modes de récupération proposés, frais de livraison, livraison offerte à partir d'un montant, **taxes** (0 % par défaut ; mettre 14,975 si le salon est inscrit à la TPS et à la TVQ — à confirmer avec le comptable).
+- **Espace salon > Blog** : écrire, enregistrer en brouillon, publier. Mise en forme simple (titres, gras, listes, liens) et image de couverture.
+
+Les photos envoyées sont rangées dans `public_html/medias/` (créé automatiquement, jamais écrasé par un déploiement).
+Sur une installation existante, les nouvelles tables se créent toutes seules à la première connexion du compte salon.
+
 ## Fonctionnement
 
 | Situation | Ce qui se passe |
@@ -66,5 +78,7 @@ php -q /home/skbeauty/public_html/espace/cron.php
 | Annulation par le salon | Remboursement au choix, courriel à la cliente |
 | RDV par téléphone | Espace salon > Nouveau RDV (bloque le créneau en ligne) |
 | Rappel | Courriel automatique 24 h avant |
+| Commande boutique | Paiement Stripe, stock mis à jour, courriels à la cliente et au salon |
+| Produit à récupérer au rendez-vous | La cliente choisit son rendez-vous à la commande ; il apparaît sur la fiche du RDV |
 
 Sécurité : mots de passe chiffrés, protection CSRF sur tous les formulaires, limitation des tentatives de connexion, chaque cliente ne voit que ses rendez-vous, photos stockées hors du site public, aucune donnée de carte sur le serveur (tout passe par Stripe).

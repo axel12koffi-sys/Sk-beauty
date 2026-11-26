@@ -16,8 +16,8 @@ RedirectMatch 301 ^/nos-services/?$ /#coiffures
 RedirectMatch 301 ^/catalogue/?$ /#coiffures
 RedirectMatch 301 ^/a-propos(-2)?/?$ /#salon
 RedirectMatch 301 ^/contact/?$ /#contact
-RedirectMatch 301 ^/boutique(-clone)?/?$ /#boutique
-RedirectMatch 301 ^/produit/.*$ /#boutique
+RedirectMatch 301 ^/boutique-clone/?$ /boutique/
+RedirectMatch 301 ^/produit/.*$ /boutique/
 
 # Pas de listing de dossiers
 Options -Indexes

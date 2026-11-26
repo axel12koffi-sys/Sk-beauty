@@ -7,7 +7,9 @@
 | `index.html`, `galerie.html` | Site vitrine : salon, coiffures et prix, galerie, boutique, contact |
 | `conditions.html`, `confidentialite.html` | Pages légales (passages surlignés à compléter) |
 | `assets/js/config.js` | Prix affichés sur l'accueil et liens de paiement de la boutique |
-| `espace/` | **Plateforme de réservation** (PHP + MySQL + Stripe) : espace cliente et espace salon |
+| `espace/` | **Plateforme** (PHP + MySQL + Stripe) : espace cliente et espace salon |
+| `boutique/` | Boutique en ligne : produits, panier, commande (retrait, livraison, au rendez-vous) |
+| `blog/` | Articles publiés depuis l'espace salon |
 | `.htaccess` | HTTPS, redirections des anciennes URL, cache, sécurité |
 | `.cpanel.yml` | Déploiement automatique depuis Git Version Control (cPanel) |
 
@@ -16,7 +18,7 @@
 Tout se passe dans `/espace/` :
 
 - **Clientes** : créent leur espace, réservent sur les vrais créneaux libres, paient l'acompte (Stripe), reçoivent confirmation et rappel par courriel, puis reportent ou annulent elles-mêmes.
-- **Salon** (`/espace/admin/`) : agenda, coiffeuses et horaires, blocages (congés, pauses), prestations et durées, fiches clientes, réglages (acompte, délais).
+- **Salon** (`/espace/admin/`) : agenda, coiffeuses et horaires, blocages (congés, pauses), prestations et durées, produits, commandes, blog, fiches clientes, réglages.
 
 Installation et mise en ligne : voir **`espace/README-INSTALLATION.md`**.
 

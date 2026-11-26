@@ -20,6 +20,12 @@ $hold = max(5, setting_int('hold_minutes'));
 $expired = q("UPDATE appointments SET status = 'cancelled', cancelled_at = NOW(), cancel_reason = 'Paiement non effectué (expiré)'
               WHERE status = 'pending_payment' AND created_at < NOW() - INTERVAL " . ($hold + 5) . " MINUTE")->rowCount();
 
+try {
+    $expired += q("UPDATE orders SET status = 'cancelled', cancelled_at = NOW() WHERE status = 'pending_payment' AND created_at < NOW() - INTERVAL 70 MINUTE")->rowCount();
+} catch (Throwable $e) {
+    // tables boutique pas encore créées
+}
+
 $hours = max(1, setting_int('reminder_hours'));
 $due = q("SELECT id FROM appointments WHERE status = 'confirmed' AND reminder_sent_at IS NULL
           AND starts_at > NOW() AND starts_at <= NOW() + INTERVAL $hours HOUR")->fetchAll();
@@ -31,4 +37,4 @@ foreach ($due as $row) {
         $sent++;
     }
 }
-echo date('Y-m-d H:i') . " · créneaux libérés : $expired · rappels envoyés : $sent\n";
+echo date('Y-m-d H:i') . " · paiements expirés : $expired · rappels envoyés : $sent\n";
