@@ -410,6 +410,16 @@ function duration_label(int $min): string
     return $h . ' h' . ($m ? ' ' . str_pad((string) $m, 2, '0', STR_PAD_LEFT) : '');
 }
 
+/** Journal privé des erreurs (hors public_html) : /home/skbeauty/sk-espace-errors.log */
+function log_error(string $context, Throwable $e): void
+{
+    $file = (string) (cfg('error_log_file') ?: dirname(rtrim((string) cfg('storage_dir'), '/')) . '/sk-espace-errors.log');
+    $msg = $e->getMessage();
+    // jamais de clé dans le journal
+    $msg = preg_replace('/\b(sk|rk|pk)_(live|test)_[A-Za-z0-9]+/', '$1_$2_***', $msg) ?? $msg;
+    @file_put_contents($file, date('Y-m-d H:i:s') . " [$context] " . get_class($e) . ': ' . $msg . "\n", FILE_APPEND | LOCK_EX);
+}
+
 function json_out($data, int $code = 200): void
 {
     http_response_code($code);

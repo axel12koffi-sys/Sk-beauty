@@ -22,6 +22,7 @@ if (is_post()) {
     try {
         redirect(stripe_checkout_for($a));
     } catch (Throwable $e) {
+        log_error('paiement/relance', $e);
         flash('error', 'Le paiement n\'a pas pu démarrer. Réessayez dans un instant.');
         redirect('/espace/rendez-vous.php?id=' . $a['id']);
     }

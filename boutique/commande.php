@@ -62,6 +62,7 @@ if (is_post()) {
             flash('error', $e->getMessage());
             redirect('/boutique/panier.php');
         } catch (Throwable $e) {
+            log_error('boutique/checkout', $e);
             flash('error', 'Le paiement n\'a pas pu démarrer. Réessayez dans un instant.');
             redirect('/boutique/commande.php');
         }

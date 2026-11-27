@@ -17,6 +17,7 @@ if (is_post()) {
         try {
             redirect(stripe_checkout_for_order($o));
         } catch (Throwable $e) {
+            log_error('commande/relance', $e);
             flash('error', 'Le paiement n\'a pas pu démarrer. Réessayez dans un instant.');
         }
     } else {

@@ -38,6 +38,9 @@ if (is_post()) {
             'notes' => post_str('notes', 1000), 'photo_file' => $photo,
         ]);
     } catch (Throwable $e) {
+        if ($e instanceof PDOException) {
+            log_error('reserver/creation', $e);
+        }
         flash('error', $e instanceof PDOException ? 'Une erreur est survenue. Réessayez ou contactez le salon.' : $e->getMessage());
         redirect($back);
     }
@@ -51,6 +54,7 @@ if (is_post()) {
     try {
         redirect(stripe_checkout_for($a));
     } catch (Throwable $e) {
+        log_error('reserver/checkout', $e);
         flash('error', 'Le paiement n\'a pas pu démarrer. Votre créneau est gardé ' . setting_int('hold_minutes') . ' minutes : réessayez ci-dessous.');
         redirect('/espace/rendez-vous.php?id=' . $id);
     }

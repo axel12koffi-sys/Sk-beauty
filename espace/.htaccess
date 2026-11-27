@@ -6,7 +6,7 @@ DirectoryIndex index.php
 <FilesMatch "\.(sql|md|log|sample\.php)$">
   Require all denied
 </FilesMatch>
-<FilesMatch "^config.*\.php$">
+<FilesMatch "^(error_log|config.*\.php)$">
   Require all denied
 </FilesMatch>
 
