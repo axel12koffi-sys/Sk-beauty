@@ -41,6 +41,7 @@ function stripe_checkout_for(array $a): string
     $hold = max(30, setting_int('hold_minutes'));
     $session = stripe_request('POST', '/v1/checkout/sessions', [
         'mode' => 'payment',
+        'payment_method_types' => ['card'],
         'locale' => 'fr-CA',
         'customer_email' => $a['email'],
         'client_reference_id' => (string) $a['id'],

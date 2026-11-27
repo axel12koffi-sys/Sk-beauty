@@ -155,6 +155,7 @@ function stripe_checkout_for_order(array $o): string
     }
     $session = stripe_request('POST', '/v1/checkout/sessions', [
         'mode' => 'payment',
+        'payment_method_types' => ['card'],
         'locale' => 'fr-CA',
         'customer_email' => $o['email'],
         'client_reference_id' => 'order-' . $o['id'],
