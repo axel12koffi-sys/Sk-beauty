@@ -67,5 +67,5 @@ window.SK_CONFIG = {
   extras: ["Défaire mes tresses actuelles", "Ajout de perles ou accessoires"],
 
   /* ---------- RÉSEAUX ---------- */
-  instagramUrl: ""
+  instagramUrl: "https://www.instagram.com/sk___beauty20/"
 };
