@@ -25,7 +25,7 @@ return [
     // Courriels
     'mail_from'      => 'noreply@skbeautysalon.com',   // à créer dans cPanel > Comptes de messagerie
     'mail_from_name' => 'SK Beauty',
-    'salon_email'    => 'sikirouanrafathaaa@gmail.com', // reçoit les notifications du salon
+    'salon_email'    => 'info@skbeautysalon.com', // reçoit les notifications du salon
     'salon_phone'    => '(819) 635-3783',
 
     // Dossier des photos d'inspiration (hors public_html)

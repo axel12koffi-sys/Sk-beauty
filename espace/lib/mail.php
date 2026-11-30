@@ -82,7 +82,7 @@ function google_calendar_link(array $a): string
         'text' => 'SK Beauty — ' . $a['service_name'],
         'dates' => $fmt($a['starts_at']) . '/' . $fmt($a['ends_at']),
         'details' => 'Rendez-vous ' . $a['ref'] . ' · ' . url('/espace/rendez-vous.php?id=' . $a['id']),
-        'location' => 'SK Beauty, 2 rue Radisson',
+        'location' => 'SK Beauty, 2 rue Radisson, Gatineau (Mont-Bleu), QC',
     ]);
 }
 
