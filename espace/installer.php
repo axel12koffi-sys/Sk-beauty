@@ -117,7 +117,7 @@ page_header('Installation', ['narrow' => true]);
       </div>
       <div class="field">
         <label for="stylist">Nom de la première coiffeuse</label>
-        <input id="stylist" name="stylist" placeholder="Ex. Rafatha" value="<?= e(post_str('stylist', 80)) ?>">
+        <input id="stylist" name="stylist" placeholder="Ex. SK Beauty" value="<?= e(post_str('stylist', 80)) ?>">
         <span class="help">Horaires par défaut : 9 h à 20 h, 7 jours sur 7. Modifiables ensuite.</span>
       </div>
       <button class="btn btn-primary btn-block" type="submit">Installer</button>
