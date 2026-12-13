@@ -10,6 +10,28 @@ $isNew = isset($_GET['nouveau']);
 if (is_post()) {
     require_post_csrf();
     $id = (int) ($_POST['id'] ?? 0);
+    if (($_POST['action'] ?? '') === 'delete') {
+        $prod = $id ? q('SELECT * FROM products WHERE id = ?', [$id])->fetch() : null;
+        if (!$prod) {
+            flash('error', 'Produit introuvable.');
+            redirect('/espace/admin/produits.php');
+        }
+        try {
+            // Les commandes passées gardent le nom et le prix du produit (order_items.name).
+            q('UPDATE order_items SET product_id = NULL WHERE product_id = ?', [$id]);
+            q('DELETE FROM products WHERE id = ?', [$id]);
+            $img = (string) $prod['image_url'];
+            if (preg_match('#^/medias/produits/[a-f0-9]{24}\.(jpg|png|webp)$#', $img)
+                && !q('SELECT id FROM products WHERE image_url = ?', [$img])->fetch()) {
+                @unlink(media_dir() . substr($img, strlen('/medias')));
+            }
+            flash('success', '« ' . $prod['name'] . ' » supprimé.');
+        } catch (Throwable $e) {
+            log_error('admin/produits/suppression', $e);
+            flash('error', 'La suppression a échoué. Vous pouvez masquer le produit à la place.');
+        }
+        redirect('/espace/admin/produits.php');
+    }
     $back = '/espace/admin/produits.php' . ($id ? '?id=' . $id : '?nouveau');
     try {
         $name = post_str('name', 120);
@@ -69,11 +91,19 @@ page_header('Produits', ['admin' => true]);
   <label class="check-inline"><input type="checkbox" name="active" value="1"<?= $p['active'] ? ' checked' : '' ?>> En vente sur la boutique</label>
   <div class="btn-row"><button class="btn btn-primary" type="submit">Enregistrer</button><a class="btn btn-outline" href="/espace/admin/produits.php">Annuler</a></div>
 </form>
+<?php if ($p['id']): ?>
+<form method="post" class="card stack" data-confirm="Supprimer définitivement « <?= e($p['name']) ?> » ? Cette action est irréversible. (Pour le retirer temporairement, décochez plutôt « En vente sur la boutique ».)">
+  <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="action" value="delete">
+  <h2 class="block-title">Supprimer ce produit</h2>
+  <p class="muted">Le produit disparaît de la boutique et des paniers. Les commandes déjà passées restent visibles avec son nom et son prix.</p>
+  <div class="btn-row"><button class="btn btn-danger-outline" type="submit">Supprimer le produit</button></div>
+</form>
+<?php endif; ?>
 <?php endif; ?>
 
 <section class="card">
   <div class="table-wrap"><table class="data-table">
-    <thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Vendus</th><th>Statut</th><th><span class="sr-only">Action</span></th></tr></thead>
+    <thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Vendus</th><th>Statut</th><th><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>
       <?php foreach ($products as $p): ?>
         <tr>
@@ -82,7 +112,13 @@ page_header('Produits', ['admin' => true]);
           <td><?= $p['stock'] === null ? 'Illimité' : ((int) $p['stock'] === 0 ? '<span class="badge badge-bad">Épuisé</span>' : (int) $p['stock']) ?></td>
           <td><?= (int) $p['sold'] ?></td>
           <td><?= $p['active'] ? '<span class="badge badge-ok">En vente</span>' : '<span class="badge badge-muted">Masqué</span>' ?></td>
-          <td><a class="btn btn-outline btn-sm" href="/espace/admin/produits.php?id=<?= (int) $p['id'] ?>">Modifier</a></td>
+          <td><div class="btn-row nowrap">
+            <a class="btn btn-outline btn-sm" href="/espace/admin/produits.php?id=<?= (int) $p['id'] ?>">Modifier</a>
+            <form method="post" data-confirm="Supprimer définitivement « <?= e($p['name']) ?> » ? Cette action est irréversible.">
+              <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="action" value="delete">
+              <button class="btn btn-danger-outline btn-sm" type="submit" aria-label="Supprimer <?= e($p['name']) ?>">Supprimer</button>
+            </form>
+          </div></td>
         </tr>
       <?php endforeach; ?>
     </tbody>

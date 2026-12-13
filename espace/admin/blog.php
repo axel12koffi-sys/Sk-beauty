@@ -62,7 +62,7 @@ page_header('Blog', ['admin' => true]);
   <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
   <div class="card-head">
     <h2 class="block-title"><?= $p['id'] ? 'Modifier l\'article' : 'Nouvel article' ?></h2>
-    <?php if ($p['id']): ?><a class="link-arrow" href="/blog/article.php?a=<?= e($p['slug']) ?>" target="_blank">Voir <?= $p['status'] === 'published' ? 'en ligne' : 'l\'aperçu' ?> →</a><?php endif; ?>
+    <?php if ($p['id']): ?><a class="link-arrow" href="/blog/article.php?a=<?= e($p['slug']) ?>">Voir <?= $p['status'] === 'published' ? 'en ligne' : 'l\'aperçu' ?> →</a><?php endif; ?>
   </div>
   <div class="field"><label for="title">Titre</label><input id="title" name="title" maxlength="160" required value="<?= e($p['title']) ?>" placeholder="Ex. 5 conseils pour faire durer vos knotless braids"></div>
   <div class="field"><label for="excerpt">Résumé <span class="opt">(affiché dans la liste et sur Google, 300 caractères max.)</span></label><textarea id="excerpt" name="excerpt" rows="2" maxlength="300"><?= e($p['excerpt']) ?></textarea></div>

@@ -78,7 +78,7 @@ page_header('Rendez-vous ' . $a['ref']);
       <?php if ($a['notes']): ?><div class="full"><dt>Précisions</dt><dd><?= nl2br(e($a['notes'])) ?></dd></div><?php endif; ?>
     </dl>
     <?php if ($a['photo_file']): ?>
-      <p><a href="/espace/photo.php?id=<?= (int) $a['id'] ?>" target="_blank">Voir ma photo d'inspiration</a></p>
+      <p><a href="/espace/photo.php?id=<?= (int) $a['id'] ?>">Voir ma photo d'inspiration</a></p>
     <?php endif; ?>
     <?php foreach ($linkedOrders as $lo): ?>
       <div class="alert alert-info">Produits à récupérer pendant ce rendez-vous : <a href="/espace/commande.php?id=<?= (int) $lo['id'] ?>">commande <?= e($lo['ref']) ?></a>.</div>
@@ -102,7 +102,7 @@ page_header('Rendez-vous ' . $a['ref']);
       <p class="muted small"><?= $beforeCutoff && setting('refund_before_cutoff') === '1'
           ? 'Annulation avant le ' . e(fr_date(date('Y-m-d H:i:s', strtotime($a['starts_at']) - $cutoff * 3600))) . ' : acompte remboursé.'
           : 'À moins de ' . $cutoff . ' h du rendez-vous, l\'acompte est conservé.' ?></p>
-      <a class="link-arrow" href="<?= e(google_calendar_link($a)) ?>" target="_blank" rel="noopener">Ajouter à Google Agenda</a>
+      <a class="link-arrow" href="<?= e(google_calendar_link($a)) ?>">Ajouter à Google Agenda</a>
       <a class="link-arrow" href="/boutique/?rdv=<?= (int) $a['id'] ?>">Ajouter un produit à récupérer ce jour-là</a>
     <?php elseif ($pendingValid): ?>
       <form method="post" data-confirm="Libérer ce créneau ?">

@@ -13,8 +13,7 @@ function md_inline(string $s): string
         if (!preg_match('#^(https?://|/|mailto:|tel:)#i', $href)) {
             return $m[1];
         }
-        $ext = preg_match('#^https?://#i', $href) && !str_contains($href, 'skbeautysalon.com');
-        return '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '"' . ($ext ? ' target="_blank" rel="noopener"' : '') . '>' . $m[1] . '</a>';
+        return '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '">' . $m[1] . '</a>';
     }, $s) ?? $s;
     $s = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $s) ?? $s;
     $s = preg_replace('/(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])/s', '<em>$1</em>', $s) ?? $s;

@@ -87,7 +87,7 @@ page_header('RDV ' . $a['ref'], ['admin' => true]);
         <?php if ($a['cancel_reason']): ?><div class="full"><dt>Annulation</dt><dd><?= e($a['cancel_reason']) ?><?= $a['cancelled_at'] ? ' · ' . e(fr_date($a['cancelled_at'])) : '' ?></dd></div><?php endif; ?>
       </dl>
       <?php if ($a['photo_file']): ?>
-        <a href="/espace/photo.php?id=<?= (int) $a['id'] ?>" target="_blank"><img class="inspo" src="/espace/photo.php?id=<?= (int) $a['id'] ?>" alt="Photo d'inspiration de la cliente"></a>
+        <a href="/espace/photo.php?id=<?= (int) $a['id'] ?>"><img class="inspo" src="/espace/photo.php?id=<?= (int) $a['id'] ?>" alt="Photo d'inspiration de la cliente"></a>
       <?php endif; ?>
     </section>
 
@@ -147,7 +147,7 @@ page_header('RDV ' . $a['ref'], ['admin' => true]);
       <p><strong><?= e($client['first_name'] . ' ' . $client['last_name']) ?></strong><br>
         <a href="tel:<?= e(preg_replace('/[^\d+]/', '', $client['phone'])) ?>"><?= e($client['phone']) ?></a><br>
         <?php if ($client['email']): ?><a href="mailto:<?= e($client['email']) ?>"><?= e($client['email']) ?></a><?php endif; ?></p>
-      <p><a class="link-arrow" href="https://wa.me/<?= e(preg_replace('/\D/', '', (strlen(preg_replace('/\D/', '', $client['phone'])) === 10 ? '1' : '') . $client['phone'])) ?>" target="_blank" rel="noopener">Écrire sur WhatsApp</a></p>
+      <p><a class="link-arrow" href="https://wa.me/<?= e(preg_replace('/\D/', '', (strlen(preg_replace('/\D/', '', $client['phone'])) === 10 ? '1' : '') . $client['phone'])) ?>">Écrire sur WhatsApp</a></p>
       <form method="post" class="stack">
         <?= csrf_field() ?><input type="hidden" name="action" value="notes"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>">
         <div class="field">

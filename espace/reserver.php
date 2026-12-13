@@ -201,7 +201,7 @@ page_header('Réserver');
       <div class="consent">
         <div class="row">
           <input id="accept" name="accept" type="checkbox" value="1">
-          <label for="accept">J'accepte les <a href="/conditions.html" target="_blank">conditions de réservation</a>. Report ou annulation avec remboursement de l'acompte possibles jusqu'à <?= setting_int('cancel_cutoff_hours') ?> h avant le rendez-vous.</label>
+          <label for="accept">J'accepte les <a href="/conditions.html">conditions de réservation</a>. Report ou annulation avec remboursement de l'acompte possibles jusqu'à <?= setting_int('cancel_cutoff_hours') ?> h avant le rendez-vous.</label>
         </div>
       </div>
     </section>

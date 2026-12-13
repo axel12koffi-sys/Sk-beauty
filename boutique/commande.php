@@ -137,7 +137,7 @@ page_header('Commande', ['public' => true]);
     <div class="consent">
       <div class="row">
         <input id="accept" name="accept" type="checkbox" value="1"<?= invalid_attr($errors, 'accept') ?>>
-        <label for="accept">J'accepte les <a href="/conditions.html#boutique" target="_blank">conditions de vente</a>.</label>
+        <label for="accept">J'accepte les <a href="/conditions.html#boutique">conditions de vente</a>.</label>
       </div>
       <?= field_error($errors, 'accept') ?>
     </div>

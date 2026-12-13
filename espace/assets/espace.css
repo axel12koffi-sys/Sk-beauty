@@ -278,3 +278,8 @@
 @media (min-width: 961px) and (max-width: 1360px) {
   .espace-admin .nav { left: auto; width: 320px; border-left: 1px solid var(--line); box-shadow: 0 12px 24px rgba(36, 21, 13, .08); }
 }
+.btn-row.nowrap { flex-wrap: nowrap; gap: 8px; }
+.data-table td form { margin: 0; }
+/* Tableaux : défilement horizontal dans la carte, jamais toute la page */
+.espace .card { min-width: 0; max-width: 100%; }
+.table-wrap { position: relative; max-width: 100%; -webkit-overflow-scrolling: touch; }

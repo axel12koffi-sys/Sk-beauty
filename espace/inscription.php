@@ -90,7 +90,7 @@ page_header('Créer mon espace', ['narrow' => true]);
     </div>
     <div class="check-row">
       <input id="consent" name="consent" type="checkbox" value="1"<?= !empty($_POST['consent']) ? ' checked' : '' ?><?= invalid_attr($errors, 'consent') ?>>
-      <label for="consent">J'accepte que SK Beauty conserve mes coordonnées pour gérer mes rendez-vous (<a href="/confidentialite.html" target="_blank">politique de confidentialité</a>).</label>
+      <label for="consent">J'accepte que SK Beauty conserve mes coordonnées pour gérer mes rendez-vous (<a href="/confidentialite.html">politique de confidentialité</a>).</label>
     </div>
     <?= field_error($errors, 'consent') ?>
     <button class="btn btn-primary btn-block" type="submit">Créer mon espace</button>

@@ -51,8 +51,6 @@
     var url = cfg.productLinks && cfg.productLinks[btn.getAttribute("data-product")];
     if (url) {
       btn.href = url;
-      btn.target = "_blank";
-      btn.rel = "noopener";
     } else {
       btn.textContent = "Disponible au salon";
     }

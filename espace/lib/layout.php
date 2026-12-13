@@ -2,7 +2,7 @@
 /* SK Beauty — gabarit des pages PHP (espace, boutique, blog) */
 declare(strict_types=1);
 
-const ASSET_V = '20261126b';
+const ASSET_V = '20261212';
 
 function page_header(string $title, array $opt = []): void
 {
