@@ -9,6 +9,10 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteRule ^ https://www.skbeautysalon.com%{REQUEST_URI} [L,R=301]
 
+# Accueil et galerie : photos gérées depuis l'espace salon
+RewriteRule ^(index\.html)?$ espace/vitrine.php?page=index [L,QSA]
+RewriteRule ^galerie\.html$ espace/vitrine.php?page=galerie [L,QSA]
+
 # Anciennes adresses WordPress -> nouvelles pages
 RedirectMatch 301 ^/prise-de-rendez-vous/?$ /espace/reserver.php
 RedirectMatch 301 ^/rendez-vous\.html$ /espace/reserver.php

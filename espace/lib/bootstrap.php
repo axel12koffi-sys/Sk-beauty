@@ -140,7 +140,7 @@ function send_security_headers(): void
     header('Referrer-Policy: strict-origin-when-cross-origin');
     // form-action doit autoriser la redirection vers la page de paiement Stripe après l'envoi du formulaire
     $checkout = trim('https://checkout.stripe.com ' . (string) cfg('csp_checkout_extra', ''));
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; form-action 'self' $checkout; frame-ancestors 'none'; base-uri 'self'");
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; form-action 'self' $checkout; frame-ancestors 'none'; base-uri 'self'");
 }
 
 function e(?string $s): string
@@ -256,7 +256,7 @@ function require_login(): array
     return $u;
 }
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 /** Applique les nouvelles tables (boutique, blog…) sur une installation existante. */
 function run_migrations(): void
@@ -270,6 +270,8 @@ function run_migrations(): void
     }
     require_once __DIR__ . '/seed.php';
     seed_products();
+    require_once __DIR__ . '/media.php';
+    seed_media();
     q('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', ['schema_version', (string) SCHEMA_VERSION]);
 }
 
@@ -429,7 +431,7 @@ function json_out($data, int $code = 200): void
     exit;
 }
 
-if (PHP_SAPI !== 'cli') {
+if (PHP_SAPI !== 'cli' && !defined('SK_VITRINE')) {
     start_session();
     send_security_headers();
 }

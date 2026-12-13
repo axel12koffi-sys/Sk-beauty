@@ -108,9 +108,9 @@
           </div>
         </div>
         <div class="hero-media">
-          <img class="tall" src="assets/img/hero-1.jpg" alt="Knotless braids réalisées au salon SK Beauty" width="600" height="900" fetchpriority="high">
-          <img class="small" src="assets/img/hero-2.jpg" alt="Twists sur cheveux naturels" width="600" height="600">
-          <img class="small" src="assets/img/hero-3.jpg" alt="Chignon avec frontal" width="600" height="600">
+          <img class="tall" data-slot="hero-1" src="assets/img/hero-1.jpg" alt="Knotless braids réalisées au salon SK Beauty" width="600" height="900" fetchpriority="high">
+          <img class="small" data-slot="hero-2" src="assets/img/hero-2.jpg" alt="Twists sur cheveux naturels" width="600" height="600">
+          <img class="small" data-slot="hero-3" src="assets/img/hero-3.jpg" alt="Chignon avec frontal" width="600" height="600">
         </div>
       </div>
     </section>
@@ -145,7 +145,7 @@
         <!-- Les listes et les prix viennent de assets/js/config.js (catalogue) -->
         <div class="cards" id="catalogue-cards">
           <article class="card" data-cat="femmes">
-            <img src="assets/img/femmes.jpg" alt="Coiffure tressée pour femme" width="800" height="600" loading="lazy">
+            <img data-slot="cat-femmes" src="assets/img/femmes.jpg" alt="Coiffure tressée pour femme" width="800" height="600" loading="lazy">
             <div class="card-body">
               <h3 class="card-title">Femmes</h3>
               <ul class="price-list"></ul>
@@ -153,7 +153,7 @@
             </div>
           </article>
           <article class="card" data-cat="enfants">
-            <img src="assets/img/enfants.jpg" alt="Coiffure tressée pour enfant" width="800" height="600" loading="lazy">
+            <img data-slot="cat-enfants" src="assets/img/enfants.jpg" alt="Coiffure tressée pour enfant" width="800" height="600" loading="lazy">
             <div class="card-body">
               <h3 class="card-title">Enfants</h3>
               <ul class="price-list"></ul>
@@ -161,7 +161,7 @@
             </div>
           </article>
           <article class="card" data-cat="hommes">
-            <img src="assets/img/hommes.jpg" alt="Coiffure tressée pour homme" width="800" height="600" loading="lazy">
+            <img data-slot="cat-hommes" src="assets/img/hommes.jpg" alt="Coiffure tressée pour homme" width="800" height="600" loading="lazy">
             <div class="card-body">
               <h3 class="card-title">Hommes</h3>
               <ul class="price-list"></ul>
@@ -202,10 +202,10 @@
           <a class="link-arrow" href="galerie.html">Voir toute la galerie →</a>
         </div>
         <div class="gallery">
-          <img src="assets/img/realisation-1.jpg" alt="Réalisation SK Beauty 1" width="600" height="800" loading="lazy">
-          <img src="assets/img/realisation-2.jpg" alt="Réalisation SK Beauty 2" width="600" height="800" loading="lazy">
-          <img src="assets/img/realisation-3.jpg" alt="Réalisation SK Beauty 3" width="600" height="800" loading="lazy">
-          <img src="assets/img/realisation-4.jpg" alt="Réalisation SK Beauty 4" width="600" height="800" loading="lazy">
+          <img data-slot="real-1" src="assets/img/realisation-1.jpg" alt="Réalisation SK Beauty 1" width="600" height="800" loading="lazy">
+          <img data-slot="real-2" src="assets/img/realisation-2.jpg" alt="Réalisation SK Beauty 2" width="600" height="800" loading="lazy">
+          <img data-slot="real-3" src="assets/img/realisation-3.jpg" alt="Réalisation SK Beauty 3" width="600" height="800" loading="lazy">
+          <img data-slot="real-4" src="assets/img/realisation-4.jpg" alt="Réalisation SK Beauty 4" width="600" height="800" loading="lazy">
         </div>
       </div>
     </section>
@@ -222,12 +222,12 @@
         </div>
         <div class="products">
           <article class="product">
-            <img src="assets/img/huile.jpg" alt="Huile pour cheveux SK Beauty" width="600" height="600" loading="lazy">
+            <img data-slot="shop-1" src="assets/img/huile.jpg" alt="Huile pour cheveux SK Beauty" width="600" height="600" loading="lazy">
             <div class="product-row"><h3>Huile pour cheveux</h3><span class="amount">13,50 $</span></div>
             <a class="btn btn-outline" href="/boutique/produit.php?p=huile-pour-cheveux">Acheter</a>
           </article>
           <article class="product">
-            <img src="assets/img/chantilly.jpg" alt="Chantilly de karité SK Beauty" width="600" height="600" loading="lazy">
+            <img data-slot="shop-2" src="assets/img/chantilly.jpg" alt="Chantilly de karité SK Beauty" width="600" height="600" loading="lazy">
             <div class="product-row"><h3>Chantilly de karité</h3><span class="amount">19,50 $</span></div>
             <a class="btn btn-outline" href="/boutique/produit.php?p=chantilly-de-karite">Acheter</a>
           </article>
