@@ -3,7 +3,7 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/skbeauty/public_html/
-    - /bin/cp index.html galerie.html conditions.html confidentialite.html robots.txt sitemap.xml .htaccess $DEPLOYPATH
+    - /bin/cp index.html galerie.html conditions.html confidentialite.html robots.txt sitemap.xml maintenance.html .htaccess $DEPLOYPATH
     - /bin/cp -R assets $DEPLOYPATH
     - /bin/cp -R espace $DEPLOYPATH
     - /bin/cp -R boutique $DEPLOYPATH
@@ -11,3 +11,4 @@ deployment:
     - /bin/mkdir -p ${DEPLOYPATH}medias
     - /bin/rm -f ${DEPLOYPATH}espace/config.sample.php
     - /bin/mkdir -p /home/skbeauty/sk-espace-uploads
+    - /bin/sh -c 'if [ -f SUSPENDU ]; then /bin/cp -f SUSPENDU /home/skbeauty/public_html/SUSPENDU; else /bin/rm -f /home/skbeauty/public_html/SUSPENDU; fi'

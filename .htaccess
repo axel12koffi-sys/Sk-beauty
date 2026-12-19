@@ -9,6 +9,15 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteRule ^ https://www.skbeautysalon.com%{REQUEST_URI} [L,R=301]
 
+# Suspension du site : active quand le fichier SUSPENDU est déployé (voir espace/README-INSTALLATION.md).
+# Restent ouverts : paiements Stripe en cours, connexion et rendez-vous existants des clientes.
+RewriteCond %{DOCUMENT_ROOT}/SUSPENDU -f
+RewriteCond %{REQUEST_URI} !^/maintenance\.html$
+RewriteCond %{REQUEST_URI} !^/(assets|medias|espace/assets)/
+RewriteCond %{REQUEST_URI} !^/espace/(stripe-webhook|paiement|connexion|deconnexion|mot-de-passe|tableau-de-bord|rendez-vous|commande|photo)\.php$
+RewriteRule ^ - [R=503,L]
+ErrorDocument 503 /maintenance.html
+
 # Accueil et galerie : photos gérées depuis l'espace salon
 RewriteRule ^(index\.html)?$ espace/vitrine.php?page=index [L,QSA]
 RewriteRule ^galerie\.html$ espace/vitrine.php?page=galerie [L,QSA]

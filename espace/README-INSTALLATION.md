@@ -82,3 +82,30 @@ Sur une installation existante, les nouvelles tables se créent toutes seules à
 | Produit à récupérer au rendez-vous | La cliente choisit son rendez-vous à la commande ; il apparaît sur la fiche du RDV |
 
 Sécurité : mots de passe chiffrés, protection CSRF sur tous les formulaires, limitation des tentatives de connexion, chaque cliente ne voit que ses rendez-vous, photos stockées hors du site public, aucune donnée de carte sur le serveur (tout passe par Stripe).
+
+## Mise en ligne automatique (GitHub Actions)
+
+Chaque `git push` sur `main` déclenche le workflow **Mise en ligne** (`.github/workflows/deploy.yml`) :
+récupération du commit par cPanel, déploiement (`.cpanel.yml`), puis vérification que le site répond.
+Le résultat s'affiche dans l'onglet **Actions** du dépôt GitHub.
+
+Mise en place, une seule fois :
+
+1. cPanel > **Sécurité** > **Manage API Tokens** > créer un jeton `github-deploy` (sans date d'expiration, ou à renouveler).
+2. GitHub > dépôt > **Settings** > **Secrets and variables** > **Actions** > **New repository secret** :
+   nom `CPANEL_TOKEN`, valeur = le jeton. Ne jamais le coller ailleurs.
+
+Sans ce secret, le workflow ne fait rien (avertissement seulement). Ne modifiez jamais les fichiers de
+`~/repositories/sk-beauty` à la main sur le serveur : cPanel refuserait ensuite de mettre à jour.
+
+## Suspendre le site (non-paiement)
+
+Réservé à OXO Digital, selon la clause de suspension de la facture ou de l'entente.
+
+- **Suspendre** : créer un fichier vide `SUSPENDU` à la racine du dépôt, `git add SUSPENDU`, commit, push.
+- **Rétablir** : `git rm SUSPENDU`, commit, push.
+
+Pendant la suspension, le site public, la boutique, le blog, les nouvelles réservations et l'espace salon
+affichent `maintenance.html` (code HTTP 503, temporaire pour Google). Restent ouverts pour ne pas pénaliser
+les clientes du salon : le webhook et le retour de paiement Stripe, la connexion, le tableau de bord, les
+rendez-vous et commandes existants (consultation, annulation). Les rappels automatiques continuent.

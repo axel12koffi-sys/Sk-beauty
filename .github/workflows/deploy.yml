@@ -1,0 +1,27 @@
+# Mise en ligne automatique sur Obambu à chaque push sur main.
+# Prérequis : secret du dépôt CPANEL_TOKEN = jeton d'API cPanel (cPanel > Sécurité > Manage API Tokens).
+name: Mise en ligne
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Déployer sur cPanel
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          CPANEL_HOST: https://cp3.obambu.com:2083
+          CPANEL_USER: skbeauty
+          CPANEL_REPO: /home/skbeauty/repositories/sk-beauty
+          SITE_URL: https://www.skbeautysalon.com
+        run: python3 .github/scripts/deploy.py
