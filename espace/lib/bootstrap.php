@@ -113,6 +113,15 @@ function start_session(): void
         return;
     }
     session_name('skespace');
+    // Sessions rangées hors du dossier commun du serveur : le nettoyage automatique de l'hébergeur
+    // (souvent après 24 min) ne les efface pas, et la durée de 8 h ci-dessous est réellement tenue.
+    $dir = rtrim((string) cfg('storage_dir'), '/') . '/sessions';
+    if ((is_dir($dir) || @mkdir($dir, 0700, true)) && is_writable($dir)) {
+        session_save_path($dir);
+    }
+    ini_set('session.gc_maxlifetime', (string) (9 * 3600));
+    ini_set('session.gc_probability', '1');
+    ini_set('session.gc_divisor', '200');
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',
@@ -168,10 +177,49 @@ function require_post_csrf(): void
         exit('Méthode non autorisée.');
     }
     $sent = (string) ($_POST['csrf'] ?? '');
-    if ($sent === '' || !hash_equals(csrf_token(), $sent)) {
-        http_response_code(400);
-        exit('Le formulaire a expiré. Revenez en arrière, rechargez la page et réessayez.');
+    if ($sent !== '' && hash_equals(csrf_token(), $sent)) {
+        return;
     }
+    // Envoi trop lourd : PHP vide alors le formulaire (photos)
+    $len = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+    if (!$_POST && $len > 0 && $len > ini_bytes((string) ini_get('post_max_size'))) {
+        flash('error', 'L\'envoi est trop lourd pour le serveur. Envoyez moins de photos à la fois.');
+        redirect(same_site_back());
+    }
+    // Déconnexion : on déconnecte quand même
+    if (str_ends_with((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/deconnexion.php')) {
+        return;
+    }
+    if (!current_user()) {
+        flash('info', 'Votre session a expiré. Reconnectez-vous pour continuer.');
+        redirect('/espace/connexion.php?retour=' . rawurlencode(safe_return(same_site_back())));
+    }
+    flash('error', 'La page était ouverte depuis longtemps : elle a été rechargée. Refaites votre action.');
+    redirect(same_site_back());
+}
+
+/** Page d'où vient le formulaire (même site uniquement), sinon l'espace. */
+function same_site_back(): string
+{
+    $ref = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+    $p = parse_url($ref);
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if ($ref !== '' && isset($p['path']) && strtolower((string) ($p['host'] ?? '')) === $host) {
+        return $p['path'] . (isset($p['query']) ? '?' . $p['query'] : '');
+    }
+    return (string) ($_SERVER['REQUEST_URI'] ?? '/espace/');
+}
+
+function ini_bytes(string $v): int
+{
+    $v = trim($v);
+    $n = (int) $v;
+    return match (strtolower(substr($v, -1))) {
+        'g' => $n * 1024 ** 3,
+        'm' => $n * 1024 ** 2,
+        'k' => $n * 1024,
+        default => $n,
+    };
 }
 
 function is_post(): bool
