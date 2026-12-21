@@ -105,7 +105,7 @@ Réservé à OXO Digital, selon la clause de suspension de la facture ou de l'en
 - **Suspendre** : créer un fichier vide `SUSPENDU` à la racine du dépôt, `git add SUSPENDU`, commit, push.
 - **Rétablir** : `git rm SUSPENDU`, commit, push.
 
-Pendant la suspension, le site public, la boutique, le blog, les nouvelles réservations et l'espace salon
-affichent `maintenance.html` (code HTTP 503, temporaire pour Google). Restent ouverts pour ne pas pénaliser
-les clientes du salon : le webhook et le retour de paiement Stripe, la connexion, le tableau de bord, les
-rendez-vous et commandes existants (consultation, annulation). Les rappels automatiques continuent.
+Pendant la suspension, tout le site affiche `maintenance.html` (code HTTP 503, temporaire pour Google) :
+site public, boutique, blog, espace clientes, espace salon et ancien WordPress. Seul le webhook Stripe reste
+ouvert (appel de Stripe au serveur, invisible des visiteurs) pour qu'un paiement déjà débité soit confirmé.
+Les tâches automatiques (rappels, expirations) continuent.

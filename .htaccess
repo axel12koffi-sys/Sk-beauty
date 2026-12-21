@@ -10,11 +10,13 @@ RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteRule ^ https://www.skbeautysalon.com%{REQUEST_URI} [L,R=301]
 
 # Suspension du site : active quand le fichier SUSPENDU est déployé (voir espace/README-INSTALLATION.md).
-# Restent ouverts : paiements Stripe en cours, connexion et rendez-vous existants des clientes.
+# Tout est bloqué (site, boutique, blog, espaces clientes et salon, ancien WordPress) sauf la page de
+# maintenance, son logo, et le webhook Stripe (appel serveur à serveur, invisible des visiteurs, qui évite
+# qu'un paiement déjà débité reste sans confirmation).
 RewriteCond %{DOCUMENT_ROOT}/SUSPENDU -f
 RewriteCond %{REQUEST_URI} !^/maintenance\.html$
-RewriteCond %{REQUEST_URI} !^/(assets|medias|espace/assets)/
-RewriteCond %{REQUEST_URI} !^/espace/(stripe-webhook|paiement|connexion|deconnexion|mot-de-passe|tableau-de-bord|rendez-vous|commande|photo)\.php$
+RewriteCond %{REQUEST_URI} !^/assets/img/(logo-icon\.png|favicon-48\.png)$
+RewriteCond %{REQUEST_URI} !^/espace/stripe-webhook\.php$
 RewriteRule ^ - [R=503,L]
 ErrorDocument 503 /maintenance.html
 
