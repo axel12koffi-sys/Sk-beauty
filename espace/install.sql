@@ -205,3 +205,15 @@ CREATE TABLE IF NOT EXISTS gallery_items (
   sort INT NOT NULL DEFAULT 0,
   KEY idx_gallery_sort (sort)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+;
+
+-- ---------- Ouvertures exceptionnelles (un jour précis, en plus des horaires de la semaine) ----------
+CREATE TABLE IF NOT EXISTS date_hours (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  stylist_id INT UNSIGNED NOT NULL,
+  day DATE NOT NULL,
+  start_time TIME NOT NULL,
+  end_time TIME NOT NULL,
+  KEY idx_date_hours (stylist_id, day),
+  CONSTRAINT fk_date_hours_stylist FOREIGN KEY (stylist_id) REFERENCES stylists(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

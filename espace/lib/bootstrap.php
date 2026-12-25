@@ -304,7 +304,7 @@ function require_login(): array
     return $u;
 }
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 /** Applique les nouvelles tables (boutique, blog…) sur une installation existante. */
 function run_migrations(): void
@@ -316,11 +316,22 @@ function run_migrations(): void
     foreach (array_filter(array_map('trim', explode(';', preg_replace('/^--.*$/m', '', $sql) ?? ''))) as $stmt) {
         db()->exec($stmt);
     }
+    // Colonnes ajoutées après la première version
+    ensure_column('stylists', 'archived', 'TINYINT(1) NOT NULL DEFAULT 0');
+    ensure_column('services', 'archived', 'TINYINT(1) NOT NULL DEFAULT 0');
     require_once __DIR__ . '/seed.php';
     seed_products();
     require_once __DIR__ . '/media.php';
     seed_media();
     q('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', ['schema_version', (string) SCHEMA_VERSION]);
+}
+
+function ensure_column(string $table, string $column, string $ddl): void
+{
+    $exists = (int) q('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', [$table, $column])->fetchColumn();
+    if (!$exists) {
+        db()->exec('ALTER TABLE `' . $table . '` ADD COLUMN `' . $column . '` ' . $ddl);
+    }
 }
 
 function require_admin(): array

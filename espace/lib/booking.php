@@ -60,7 +60,7 @@ function available_slots(int $durationMin, ?int $stylistId, string $date, int $i
     $result = [];
     foreach ($stylists as $s) {
         $sid = (int) $s['id'];
-        $hours = q('SELECT start_time, end_time FROM stylist_hours WHERE stylist_id = ? AND weekday = ? ORDER BY start_time', [$sid, $weekday])->fetchAll();
+        $hours = day_hours($sid, $date, $weekday);
         if (!$hours) {
             continue;
         }
@@ -95,6 +95,20 @@ function available_slots(int $durationMin, ?int $stylistId, string $date, int $i
     }
     ksort($result);
     return $result;
+}
+
+/** Plages d'ouverture d'une coiffeuse pour un jour : horaires de la semaine + ouvertures exceptionnelles. */
+function day_hours(int $sid, string $date, ?int $weekday = null): array
+{
+    $weekday ??= (int) date('w', strtotime($date));
+    $rows = q('SELECT start_time, end_time FROM stylist_hours WHERE stylist_id = ? AND weekday = ?', [$sid, $weekday])->fetchAll();
+    try {
+        $rows = array_merge($rows, q('SELECT start_time, end_time FROM date_hours WHERE stylist_id = ? AND day = ?', [$sid, $date])->fetchAll());
+    } catch (PDOException $e) {
+        // table pas encore créée (avant la mise à jour de la base)
+    }
+    usort($rows, fn($a, $b) => strcmp($a['start_time'], $b['start_time']));
+    return $rows;
 }
 
 /** Jours ayant au moins un créneau libre, sur la période de réservation. */

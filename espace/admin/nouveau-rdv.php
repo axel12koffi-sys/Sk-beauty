@@ -5,7 +5,7 @@ require dirname(__DIR__) . '/lib/layout.php';
 require dirname(__DIR__) . '/lib/booking.php';
 
 require_admin();
-$services = q("SELECT * FROM services ORDER BY active DESC, FIELD(category, 'femmes', 'enfants', 'hommes'), sort, name")->fetchAll();
+$services = q("SELECT * FROM services WHERE archived = 0 ORDER BY active DESC, FIELD(category, 'femmes', 'enfants', 'hommes'), sort, name")->fetchAll();
 $stylists = active_stylists();
 $prefill = get_int('cliente') ? q('SELECT * FROM users WHERE id = ?', [get_int('cliente')])->fetch() : null;
 

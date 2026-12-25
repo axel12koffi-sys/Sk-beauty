@@ -10,7 +10,7 @@ $weekStart = strtotime('monday this week', $ref);
 $weekEnd = $weekStart + 7 * 86400;
 $stylistFilter = get_int('coiffeuse');
 $showCancelled = !empty($_GET['annules']);
-$stylists = q('SELECT * FROM stylists ORDER BY active DESC, sort, name')->fetchAll();
+$stylists = q('SELECT * FROM stylists WHERE archived = 0 ORDER BY active DESC, sort, name')->fetchAll();
 $hold = setting_int('hold_minutes');
 
 $params = [date('Y-m-d H:i:s', $weekStart), date('Y-m-d H:i:s', $weekEnd)];
