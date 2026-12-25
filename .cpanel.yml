@@ -1,14 +1,7 @@
----
-# Déploiement cPanel (Git Version Control > Gérer > Déployer HEAD)
+# Plateforme sur mesure retirée le 2026-12-25 : le site public est revenu sous WordPress.
+# Le déploiement ne copie plus rien dans public_html, pour ne pas écraser WordPress.
+# Sauvegarde complète : tag « sauvegarde-2026-12-25 » et branche « sauvegarde/plateforme-sur-mesure ».
+# Pour réinstaller la plateforme : restaurer le .cpanel.yml de ce tag.
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/skbeauty/public_html/
-    - /bin/cp index.html galerie.html conditions.html confidentialite.html robots.txt sitemap.xml maintenance.html .htaccess $DEPLOYPATH
-    - /bin/cp -R assets $DEPLOYPATH
-    - /bin/cp -R espace $DEPLOYPATH
-    - /bin/cp -R boutique $DEPLOYPATH
-    - /bin/cp -R blog $DEPLOYPATH
-    - /bin/mkdir -p ${DEPLOYPATH}medias
-    - /bin/rm -f ${DEPLOYPATH}espace/config.sample.php
-    - /bin/mkdir -p /home/skbeauty/sk-espace-uploads
-    - /bin/sh -c 'if [ -f SUSPENDU ]; then /bin/cp -f SUSPENDU /home/skbeauty/public_html/SUSPENDU; else /bin/rm -f /home/skbeauty/public_html/SUSPENDU; fi'
+    - /bin/true
